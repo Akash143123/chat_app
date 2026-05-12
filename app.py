@@ -1,18 +1,14 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import HTMLResponse
-import uvicorn
 
 app = FastAPI()
 
-# In-memory storage
 rooms = {}
 
-# Frontend page
 html = """
-
 <h1>Secret Chat</h1>
 
-<input id="room" placeholder="Secret Code">
+<input id="room" placeholder="Room">
 <button onclick="joinRoom()">Join</button>
 
 <br><br>
@@ -29,7 +25,8 @@ html = """
 let currentRoom = ""
 
 function joinRoom(){
-    currentRoom = document.getElementById("room").value
+    currentRoom =
+        document.getElementById("room").value
 }
 
 async function sendMessage(){
@@ -51,7 +48,8 @@ async function sendMessage(){
 
 async function loadMessages(){
 
-    let response = await fetch("/messages/" + currentRoom)
+    let response =
+        await fetch("/messages/" + currentRoom)
 
     let data = await response.json()
 
@@ -62,7 +60,10 @@ async function loadMessages(){
     data.messages.forEach(msg => {
 
         chat.innerHTML += `
-            <p><b>${msg.username}</b>: ${msg.message}</p>
+            <p>
+            <b>${msg.username}</b>:
+            ${msg.message}
+            </p>
         `
     })
 }
@@ -70,17 +71,12 @@ async function loadMessages(){
 setInterval(loadMessages,1000)
 
 </script>
-
 """
 
-# Home page
 @app.get("/", response_class=HTMLResponse)
 async def home():
-
     return html
 
-
-# Send message endpoint
 @app.post("/send")
 async def send_message(request: Request):
 
@@ -88,30 +84,19 @@ async def send_message(request: Request):
 
     room = data["room"]
 
-    # Create room if not exists
     if room not in rooms:
-
         rooms[room] = []
 
-    # Store message
     rooms[room].append({
         "username": data["username"],
         "message": data["message"]
     })
 
-    return {
-        "status": "message stored"
-    }
+    return {"status":"ok"}
 
-
-# Get messages endpoint
 @app.get("/messages/{room}")
 async def get_messages(room: str):
 
     return {
         "messages": rooms.get(room, [])
     }
-
-
-if __name__ == "__main__":
-    uvicorn.run(app, host="0.0.0.0", port=8000)
